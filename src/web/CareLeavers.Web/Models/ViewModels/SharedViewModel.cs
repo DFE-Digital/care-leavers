@@ -9,5 +9,7 @@ namespace CareLeavers.Web.Models.ViewModels
 
         public CookiePolicyModel? CookiePolicyModel { get; set; }
         public FeedbackViewModel? FeedbackViewModel { get; set; }
+
+        public TranslationViewModel? TranslationViewModel { get; set; }
     }
 }

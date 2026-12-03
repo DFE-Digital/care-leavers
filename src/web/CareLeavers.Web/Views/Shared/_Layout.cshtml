@@ -1,9 +1,10 @@
 ﻿@using System.Globalization
 @using CareLeavers.Web.Configuration
+@using CareLeavers.Web.Models.Content
 @using CareLeavers.Web.Models.ViewModels
 @using CareLeavers.Web.Translation
 @using Microsoft.Extensions.Options
-@using System.Reflection;
+
 
 @inject IContentfulConfiguration ContentfulConfiguration
 @inject IOptions<ScriptOptions> ScriptOptions
@@ -28,6 +29,13 @@
         Language = language
     };
 
+    var translationPage = Model?.GetType().GetProperty("TranslationViewModel");
+    var translationPageModel = translationPage?.GetValue(Model) as TranslationViewModel;
+    if (Model is TranslationViewModel)
+    {
+        translationPageModel?.Page = currentPage;
+    }       
+
     var cookiePolicyProperty = Model?.GetType().GetProperty("CookiePolicyModel");
     var cookiePolicyModel = cookiePolicyProperty?.GetValue(Model) as CookiePolicyModel;
     bool IsCookiePage = cookiePolicyModel != null;
@@ -37,9 +45,10 @@
     {
         sharedViewModel = new SharedViewModel
         {
+            TranslationViewModel = translationPageModel,
             FeedbackViewModel = new FeedbackViewModel
             {
-                Page = Model,
+                Page = Model as Page,
                 FeedbackUrl = config.FeedbackUrl
             }
         };      
