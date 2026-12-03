@@ -32,9 +32,7 @@ updates:
           - "*"
 
   - package-ecosystem: "docker"
-    directories:
-      - "/src/web/CareLeavers.Web"
-      - "/src/e2e/CareLeavers.E2ETests"
+    directory: "/src/web/CareLeavers.Web"     
     cooldown:
       default-days: 7
     schedule:
