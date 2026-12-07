@@ -50,6 +50,7 @@ jobs:
     environment: ${{ github.event.inputs.environment }}
     permissions:
       contents: read
+      packages: read
       id-token: write
       packages: read
     steps:
