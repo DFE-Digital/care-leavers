@@ -57,7 +57,34 @@ jobs:
         with:
           ref: ${{ env.TAG_NAME }}
           persist-credentials: false
+     
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Validate Docker Image Exists in GHCR
+        shell: bash
+        env:
+          TAG_NAME: ${{ env.TAG_NAME }}
+          IMAGE_NAME: ghcr.io/${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          IMAGE_NAME=$(echo "$IMAGE_NAME" | tr '[:upper:]' '[:lower:]')
+          IMAGE_REFERENCE="${IMAGE_NAME}:${TAG_NAME}"
+
+          echo "Checking Docker image: $IMAGE_REFERENCE"
+
+          if ! docker manifest inspect "$IMAGE_REFERENCE" > /dev/null 2>&1; then
+            echo "::error::Deployment failed. Docker image '$IMAGE_REFERENCE' does not exist or cannot be accessed in GHCR."
+            exit 1
+          fi
+
+          echo "Docker image '$IMAGE_REFERENCE' exists in GHCR."
+          echo "Proceeding with deployment."      
       - name: Run Deploy Action
         uses: ./.github/actions/deploy
         with:
